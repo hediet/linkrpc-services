@@ -13,7 +13,7 @@ COPY prepare-socket-directories.mjs /usr/local/libexec/prepare-hub-socket-direct
 COPY prepare-identity-storage.mjs /usr/local/libexec/prepare-hub-identity-storage.mjs
 
 RUN npm init -y >/dev/null \
-	&& npm install --omit=dev ./hediet-linkrpc-0.0.3.tgz ./hediet-linkrpc-infra-0.0.3.tgz ./hediet-linkrpc-hub-0.0.3.tgz \
+	&& npm install --omit=dev --legacy-peer-deps ./hediet-linkrpc-0.0.3.tgz ./hediet-linkrpc-infra-0.0.3.tgz ./hediet-linkrpc-hub-0.0.3.tgz \
 	&& npm cache clean --force \
 	&& install -d -o node -g node /var/lib/hub
 
