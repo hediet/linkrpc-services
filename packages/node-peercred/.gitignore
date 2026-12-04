@@ -1,0 +1,4 @@
+# napi-rs / Rust build artifacts
+/target/
+src/native.d.ts
+*.node

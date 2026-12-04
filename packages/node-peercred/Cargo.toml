@@ -1,0 +1,22 @@
+[package]
+name = "node-peercred"
+version = "0.0.1"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# N-API bindings. `napi-derive` generates the glue; no node-gyp involved.
+napi = { version = "2", default-features = false, features = ["napi6"] }
+napi-derive = "2"
+libc = "0.2"
+
+[build-dependencies]
+napi-build = "2"
+
+[profile.release]
+lto = true
+strip = "symbols"

@@ -1,0 +1,1170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "hubServiceId": {
+      "default": "hub",
+      "type": "string",
+      "minLength": 1
+    },
+    "listeners": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "websocket"
+              },
+              "host": {
+                "default": "127.0.0.1",
+                "type": "string"
+              },
+              "port": {
+                "default": 7878,
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "path": {
+                "default": "/",
+                "type": "string",
+                "pattern": "^\\/.*"
+              },
+              "healthPath": {
+                "default": "/healthz",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\/.*"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxPayload": {
+                "default": 16777216,
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "allowedOrigins": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "handlers": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string",
+                          "const": "anonymous"
+                        },
+                        "managedIdentity": {
+                          "type": "object",
+                          "properties": {
+                            "slot": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "slot"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "grantedServiceId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "connectionTokenBinder": {
+                          "type": "object",
+                          "properties": {
+                            "identitySlotPrefix": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "serviceIdPrefix": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "token"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string",
+                          "const": "static"
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "managedIdentity": {
+                          "type": "object",
+                          "properties": {
+                            "slot": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "slot"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "grantedServiceId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "connectionTokenBinder": {
+                          "type": "object",
+                          "properties": {
+                            "identitySlotPrefix": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "serviceIdPrefix": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "token",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string",
+                          "const": "bound"
+                        }
+                      },
+                      "required": [
+                        "token"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "socket"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "handlers": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string",
+                          "const": "anonymous"
+                        },
+                        "managedIdentity": {
+                          "type": "object",
+                          "properties": {
+                            "slot": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "slot"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "grantedServiceId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "connectionTokenBinder": {
+                          "type": "object",
+                          "properties": {
+                            "identitySlotPrefix": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "serviceIdPrefix": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "token"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string",
+                          "const": "static"
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "managedIdentity": {
+                          "type": "object",
+                          "properties": {
+                            "slot": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "slot"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "grantedServiceId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "connectionTokenBinder": {
+                          "type": "object",
+                          "properties": {
+                            "identitySlotPrefix": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "serviceIdPrefix": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "token",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string",
+                          "const": "bound"
+                        }
+                      },
+                      "required": [
+                        "token"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type",
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "endpoints": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "uri"
+              },
+              "uri": {
+                "type": "string",
+                "minLength": 1
+              },
+              "token": {
+                "type": "string"
+              },
+              "routeServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "claimServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "defaultRoute": {
+                "default": false,
+                "type": "boolean"
+              },
+              "managedIdentity": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "slot"
+                ],
+                "additionalProperties": false
+              },
+              "grantedServiceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "connectionTokenBinder": {
+                "type": "object",
+                "properties": {
+                  "identitySlotPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "serviceIdPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "uri"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "ws"
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "token": {
+                "type": "string"
+              },
+              "routeServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "claimServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "defaultRoute": {
+                "default": false,
+                "type": "boolean"
+              },
+              "managedIdentity": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "slot"
+                ],
+                "additionalProperties": false
+              },
+              "grantedServiceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "connectionTokenBinder": {
+                "type": "object",
+                "properties": {
+                  "identitySlotPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "serviceIdPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "socket"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "token": {
+                "type": "string"
+              },
+              "routeServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "claimServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "defaultRoute": {
+                "default": false,
+                "type": "boolean"
+              },
+              "managedIdentity": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "slot"
+                ],
+                "additionalProperties": false
+              },
+              "grantedServiceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "connectionTokenBinder": {
+                "type": "object",
+                "properties": {
+                  "identitySlotPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "serviceIdPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "cmd-env"
+              },
+              "cmd": {
+                "type": "string"
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "env": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "cwd": {
+                "type": "string"
+              },
+              "routeServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "claimServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "defaultRoute": {
+                "default": false,
+                "type": "boolean"
+              },
+              "managedIdentity": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "slot"
+                ],
+                "additionalProperties": false
+              },
+              "grantedServiceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "connectionTokenBinder": {
+                "type": "object",
+                "properties": {
+                  "identitySlotPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "serviceIdPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "cmd-stdio"
+              },
+              "cmd": {
+                "type": "string"
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "env": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "cwd": {
+                "type": "string"
+              },
+              "routeServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "claimServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "defaultRoute": {
+                "default": false,
+                "type": "boolean"
+              },
+              "managedIdentity": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "slot"
+                ],
+                "additionalProperties": false
+              },
+              "grantedServiceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "connectionTokenBinder": {
+                "type": "object",
+                "properties": {
+                  "identitySlotPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "serviceIdPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "namedEndpoints": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "uri"
+              },
+              "uri": {
+                "type": "string",
+                "minLength": 1
+              },
+              "token": {
+                "type": "string"
+              },
+              "routeServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "claimServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "defaultRoute": {
+                "default": false,
+                "type": "boolean"
+              },
+              "managedIdentity": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "slot"
+                ],
+                "additionalProperties": false
+              },
+              "grantedServiceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "connectionTokenBinder": {
+                "type": "object",
+                "properties": {
+                  "identitySlotPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "serviceIdPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "uri"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "ws"
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "token": {
+                "type": "string"
+              },
+              "routeServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "claimServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "defaultRoute": {
+                "default": false,
+                "type": "boolean"
+              },
+              "managedIdentity": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "slot"
+                ],
+                "additionalProperties": false
+              },
+              "grantedServiceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "connectionTokenBinder": {
+                "type": "object",
+                "properties": {
+                  "identitySlotPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "serviceIdPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "socket"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "token": {
+                "type": "string"
+              },
+              "routeServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "claimServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "defaultRoute": {
+                "default": false,
+                "type": "boolean"
+              },
+              "managedIdentity": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "slot"
+                ],
+                "additionalProperties": false
+              },
+              "grantedServiceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "connectionTokenBinder": {
+                "type": "object",
+                "properties": {
+                  "identitySlotPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "serviceIdPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "cmd-env"
+              },
+              "cmd": {
+                "type": "string"
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "env": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "cwd": {
+                "type": "string"
+              },
+              "routeServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "claimServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "defaultRoute": {
+                "default": false,
+                "type": "boolean"
+              },
+              "managedIdentity": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "slot"
+                ],
+                "additionalProperties": false
+              },
+              "grantedServiceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "connectionTokenBinder": {
+                "type": "object",
+                "properties": {
+                  "identitySlotPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "serviceIdPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "cmd-stdio"
+              },
+              "cmd": {
+                "type": "string"
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "env": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "cwd": {
+                "type": "string"
+              },
+              "routeServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "claimServiceIds": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "defaultRoute": {
+                "default": false,
+                "type": "boolean"
+              },
+              "managedIdentity": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "slot"
+                ],
+                "additionalProperties": false
+              },
+              "grantedServiceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "connectionTokenBinder": {
+                "type": "object",
+                "properties": {
+                  "identitySlotPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "serviceIdPrefix": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "forwardChecking": {
+      "default": true,
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "verifySignatures": {
+              "default": true,
+              "type": "boolean"
+            },
+            "requireCapability": {
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "adminIdentitySlot": {
+      "default": "hub-admin",
+      "type": "string",
+      "minLength": 1
+    },
+    "rootPrincipalIds": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "consentApprover": {
+      "default": true,
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "serviceId": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "serviceId"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,48 @@
+// A service's direct socket: a volume holding the Unix socket a Hub service listens on, so that
+// containers on the same machine reach it without a shared Docker network.
+//
+// Clients mount the volume read only at the canonical directory `/run/direct/<Hub service id>`,
+// identical on every machine, so a client finds a service's socket by its service id alone and
+// uses it if it exists. The socket file is `socket` (HTTP, e.g. the blob service), or follows the
+// protocol's own convention (pg-proxy: `.s.PGSQL.<port>`, so PostgreSQL clients connect with the
+// directory as their host).
+//
+// Permissions: connect() needs write permission on the socket file itself (and search permission
+// on its directories), not on the mount; a read-only mount still lets clients connect, but not
+// remove or replace the socket. Services therefore create their socket writable by all users
+// (the token a request carries authorizes it, not the file mode); the services run as root today.
+//
+// Graph Script records have literal labels only, so a client's mount names the canonical
+// directory literally (`{"/run/direct/<service id>": socket.clientMount}`; the entries pass these
+// to their components), and a service mounts its own volume read-write at a fixed directory of
+// its component (/run/direct-socket), learning the canonical path that its connect candidates or
+// minted URLs name from `directory` or `path`.
+const G = $.graphb;
+const Docker = $.import("docker");
+
+export type Socket = {
+    volume: Docker.Volume,
+    // The Hub service id the canonical directory is named after.
+    serviceId: Text,
+    // The canonical directory: /run/direct/<serviceId>.
+    directory: Text,
+    // The canonical path of an HTTP service's socket: <directory>/socket.
+    path: Text,
+    // The service's own mount, read-write.
+    mount: Docker.Mount,
+    // A client's mount, read only, at `directory`.
+    clientMount: Docker.Mount,
+};
+
+export function serviceSocket({ docker: Docker.Daemon, scope: G.Scope, serviceId: Text }): Socket {
+    const volume = docker.volume({ scope });
+    const directory = `/run/direct/${serviceId}`;
+    export {
+        volume,
+        serviceId,
+        directory,
+        path: `${directory}/socket`,
+        mount: Docker.mountReadWrite(volume),
+        clientMount: { volume, readOnly: true },
+    };
+}

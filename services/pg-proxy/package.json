@@ -1,0 +1,34 @@
+{
+	"name": "@hediet/linkrpc-pg-proxy",
+	"version": "0.1.0",
+	"type": "module",
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"exports": {
+		".": "./src/index.ts",
+		"./connect": "./src/connect.ts",
+		"./testUtils/dockerPostgres": "./src/testUtils/dockerPostgres.ts"
+	},
+	"scripts": {
+		"dev": "tsx watch src/main.ts",
+		"start": "tsx src/main.ts",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run --globals --environment node",
+		"test:watch": "vitest --globals --environment node"
+	},
+	"dependencies": {
+		"@hediet/linkrpc": "file:../../external/linkrpc/hediet-linkrpc-0.0.3.tgz",
+		"@hediet/linkrpc-infra": "file:../../external/linkrpc/hediet-linkrpc-infra-0.0.3.tgz",
+		"@hediet/linkrpc-node-debugger": "workspace:*",
+		"postgres": "^3.4.5",
+		"ws": "^8.21.0",
+		"zod": "^4.3.6"
+	},
+	"devDependencies": {
+		"@types/node": "^22.0.0",
+		"tsx": "^4.19.0",
+		"typescript": "^5.9.3",
+		"vitest": "^3.0.0",
+		"@types/ws": "^8.18.1"
+	}
+}

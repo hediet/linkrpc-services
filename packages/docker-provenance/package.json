@@ -1,0 +1,29 @@
+{
+	"name": "@hediet/linkrpc-docker-provenance",
+	"version": "0.1.0",
+	"type": "module",
+	"description": "Docker-aware connection provenance (peercred -> container identity) for LinkRPC. Linux only.",
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "vitest --run --passWithNoTests",
+		"test:watch": "vitest"
+	},
+	"dependencies": {
+		"@hediet/linkrpc": "file:../../external/linkrpc/hediet-linkrpc-0.0.3.tgz",
+		"@hediet/linkrpc-hub": "file:../../external/linkrpc/hediet-linkrpc-hub-0.0.3.tgz",
+		"node-peercred": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "^22.0.0",
+		"typescript": "^5.9.3",
+		"vitest": "^3.0.0"
+	},
+	"engines": {
+		"node": ">=18"
+	},
+	"os": [
+		"linux"
+	]
+}

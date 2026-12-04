@@ -1,0 +1,5 @@
+# The napi-rs binary (src/*.node) is ignored by Git but is required at runtime. Without this file,
+# npm packing falls back to .gitignore and silently drops it from `pnpm deploy` output.
+/target/
+tsconfig.tsbuildinfo
+.runtime/

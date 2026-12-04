@@ -1,0 +1,79 @@
+// The blob service Hub service: stores blobs in its data volume with their catalog in
+// PostgreSQL (through pg-proxy), and serves them directly over HTTP on its direct socket (`socket`,
+// see deploy/graphs/service-socket.graphs): `createUpload` and `createDownload` mint
+// `http+unix://<socket path>/...` URLs, which its clients fetch with `fetchBlobUrl`
+// (`@hediet/linkrpc-blob-service/fetch`) where they mount the socket.
+const G = $.graphb;
+const Docker = $.import("docker");
+const HubExtension = $.import("../../graphs/hub-extension.graphs");
+const ServiceSocket = $.import("../../graphs/service-socket.graphs");
+
+export type Configuration = {
+    // The PostgreSQL database of the blob catalog; "blob_service" if omitted.
+    database: Optional(Text),
+    // The http://<host>:8300 URL to mint instead, for clients that reach the service over one of
+    // its `networks`; URLs on its socket if omitted.
+    directBaseUrl: Optional(Text),
+    // How long a blob access token is valid, in milliseconds; 900000 if omitted.
+    tokenTtlMs: Optional(Number),
+    // The most bytes one blob transfer over Hub RPC (instead of directly) may carry; 4194304 if
+    // omitted.
+    hubFallbackMaxBytes: Optional(Number),
+    // How often unreferenced blobs are collected, in milliseconds; 3600000 if omitted.
+    gcIntervalMs: Optional(Number),
+};
+
+// The Docker names of its objects, if not derived from their scopes (see Docker.resourceIdCap).
+export type ResourceIds = { container: G.Capability, data: G.Capability };
+
+export function blobService({
+    docker: Docker.Daemon,
+    scope: G.Scope,
+    repository: G.Directory,
+    build: HubExtension.PackageBuild,
+    hub: HubExtension.Hub,
+    // Its direct socket, named after its Hub service id.
+    socket: ServiceSocket.Socket,
+    // The networks it is on, if clients reach it over a network (`configuration.directBaseUrl`).
+    networks: (Docker.Network | Docker.NetworkAttachment)[],
+    // The direct sockets of the services it uses (its pg-proxy), each at its canonical directory
+    // (see deploy/graphs/service-socket.graphs).
+    sockets: Dict(Optional(Docker.Mount)),
+    configuration: Configuration,
+    resourceIds: Optional(ResourceIds),
+}): Docker.Container {
+    function number(value: Optional(Number), default: Text): Text {
+        export value == null ? default : `${value}`;
+    }
+    const database = configuration.database;
+    const directBaseUrl = configuration.directBaseUrl;
+    const data = docker.volume({
+        scope: scope.child("blob-data"),
+        resourceId: resourceIds == null ? null : resourceIds.data,
+    });
+    export HubExtension.extension({
+        docker,
+        scope: scope.child("blob-service"),
+        hub,
+        networks,
+        image: HubExtension.nodeImage({ docker, repository, app: build.app, dependencies: build.dependencies }),
+        command: ["node", "--import", "tsx", "src/main.ts"],
+        environment: {
+            BLOB_DB: database == null ? "blob_service" : database,
+            BLOB_PORT: "8300",
+            BLOB_DIRECT_BASE_URL: directBaseUrl == null ? "" : directBaseUrl,
+            BLOB_SOCKET_LISTEN_PATH: "/run/direct-socket/socket",
+            BLOB_SOCKET_PATH: socket.path,
+            BLOB_DATA_ROOT: "/var/lib/blob-service",
+            BLOB_TOKEN_TTL_MS: number(configuration.tokenTtlMs, "900000"),
+            BLOB_HUB_FALLBACK_MAX_BYTES: number(configuration.hubFallbackMaxBytes, "4194304"),
+            BLOB_GC_INTERVAL_MS: number(configuration.gcIntervalMs, "3600000"),
+        },
+        mounts: {
+            "/var/lib/blob-service": Docker.mountReadWrite(data),
+            "/run/direct-socket": socket.mount,
+            ...sockets,
+        },
+        resourceId: resourceIds == null ? null : resourceIds.container,
+    });
+}

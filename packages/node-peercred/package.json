@@ -1,0 +1,35 @@
+{
+	"name": "node-peercred",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"description": "Read kernel-attested peer credentials (SO_PEERCRED / SO_PEERPIDFD) from a connected Unix domain socket on Linux, with a pid-reuse-safe liveness bracket. Native addon built with napi-rs (Rust).",
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"napi": {
+		"name": "node-peercred",
+		"targets": [
+			"x86_64-unknown-linux-gnu",
+			"aarch64-unknown-linux-gnu"
+		]
+	},
+	"scripts": {
+		"build": "napi build --platform --release --js false --dts native.d.ts src",
+		"build:debug": "napi build --platform --js false --dts native.d.ts src",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest --run --passWithNoTests",
+		"test:watch": "vitest"
+	},
+	"devDependencies": {
+		"@napi-rs/cli": "^2.18.4",
+		"@types/node": "^22.0.0",
+		"typescript": "^5.9.3",
+		"vitest": "^3.0.0"
+	},
+	"engines": {
+		"node": ">=18"
+	},
+	"os": [
+		"linux"
+	]
+}

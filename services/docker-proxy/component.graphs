@@ -1,0 +1,64 @@
+// The Hub's provenance proxy: serves the extension socket, attests each connecting container by
+// its `graphb.key` label and connects it to the Hub with the identity of its
+// scope (see src/identity.ts). Hub extensions connect to the Hub only through it.
+const G = $.graphb;
+const Docker = $.import("docker");
+const HubExtension = $.import("../../graphs/hub-extension.graphs");
+const Hub = $.import("../hub/component.graphs");
+
+// The Docker names of its objects, if not derived from their scopes (see Docker.resourceIdCap).
+export type ResourceIds = { container: G.Capability, extensions: G.Capability };
+
+export type ProvenanceProxy = {
+    container: Docker.Container,
+    // Where Hub extensions connect: the extension socket.
+    extensions: HubExtension.Hub,
+};
+
+export function provenanceProxy({
+    docker: Docker.Daemon,
+    // The Hub's scope: the extension socket volume keeps its Hub-era scope.
+    scope: G.Scope,
+    repository: G.Directory,
+    build: HubExtension.PackageBuild,
+    network: Docker.Network,
+    hub: Hub.Hub,
+    hubServiceId: Text,
+    graphbRootScope: Text,
+    // Attesting a socket peer needs the host's PID namespace and the daemon.
+    hostPid: G.Capability,
+    dockerSocket: G.Capability,
+    resourceIds: Optional(ResourceIds),
+}): ProvenanceProxy {
+    const volume = docker.volume({
+        scope: scope.child("extension-hub"),
+        resourceId: resourceIds == null ? null : resourceIds.extensions,
+    });
+    export container = docker.container({
+        scope: scope.child("provenance-proxy"),
+        image: HubExtension.nodeImage({ docker, repository, app: build.app, dependencies: build.dependencies }),
+        command: ["node", "--import", "tsx", "src/main.ts"],
+        environment: {
+            LINKRPC_ENDPOINT: "/run/hub/direct/socket",
+            LINKRPC_TOKEN: "provenance-proxy",
+            PROXY_LISTEN_ENDPOINT: "/run/hub/extensions/socket",
+            HUB_UPSTREAM_ENDPOINT: "/run/hub/direct/socket",
+            PROXY_GRAPHB_ROOT_SCOPE: graphbRootScope,
+            PROXY_IDENTITY_SLOT_PREFIX: "extensions/",
+            PROXY_SERVICE_ID_PREFIX: `${hubServiceId}/ext/`,
+        },
+        mounts: {
+            "/run/hub/direct": Docker.mountReadWrite(hub.localVolume),
+            "/run/hub/extensions": Docker.mountReadWrite(volume),
+        },
+        networks: [network],
+        // Started after the Hub, whose socket it connects to.
+        after: [hub.hub],
+        restart: "unless-stopped",
+        init: true,
+        hostPid,
+        dockerSocket,
+        resourceId: resourceIds == null ? null : resourceIds.container,
+    });
+    export extensions = { volume, proxy: container };
+}

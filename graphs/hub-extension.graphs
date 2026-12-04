@@ -1,0 +1,99 @@
+// A Hub extension: a container that serves Hub services over the Hub's extension socket. The
+// Hub's provenance proxy attests the container by its scope (its graphb.key label) and
+// gives it the identity `extensions/<path>` and the services `<hub>/ext/<path>`. The socket is a
+// volume, so an extension needs a network only for what else it connects to.
+const G = $.graphb;
+const Docker = $.import("docker");
+
+// Where extensions reach the Hub: the provenance proxy's extension socket volume, and the proxy
+// container serving it, which extensions start after (see docker-proxy/component.graphs).
+export type Hub = { volume: Docker.Volume, proxy: Docker.Container };
+
+export type PackageBuild = {
+    app: G.Deferred(G.Directory),
+    dependencies: G.Deferred(G.Directory),
+};
+
+export function extension({
+    docker: Docker.Daemon,
+    // The container's scope: its last segment is the container id in the identity path.
+    scope: G.Scope,
+    hub: Hub,
+    image: Docker.Image,
+    // The image's command if omitted.
+    command: Optional(Text[]),
+    environment: Optional(Dict(G.Deferred(Text))),
+    // Mounts besides the Hub socket at /run/hub.
+    mounts: Optional(Dict(Optional(Docker.Mount))),
+    // The container's networks, for what it connects to besides the Hub; none if empty.
+    networks: (Docker.Network | Docker.NetworkAttachment)[],
+    // Ports published on the host, each granted by `Docker.hostPortCap`.
+    ports: Optional(Docker.Port[]),
+    labels: Optional(Dict(G.Deferred(Text))),
+    healthcheck: Optional(Docker.Healthcheck),
+    // Extra entries of its /etc/hosts, name -> address ("host-gateway" is the Docker host).
+    extraHosts: Optional(Dict(Text)),
+    // Runtime options, as `Docker.Daemon.container` takes them.
+    user: Optional(Text),
+    devices: Optional(Docker.Device[]),
+    readOnlyRootFilesystem: Optional(Bool),
+    memoryBytes: Optional(Number),
+    shmSizeBytes: Optional(Number),
+    stopTimeoutSeconds: Optional(Number),
+    // Linux capabilities to add, each from `Docker.capAddCap`.
+    capAdd: Optional(G.Capability[]),
+    // A seccomp profile instead of Docker's default, from `Docker.seccompProfileCap`.
+    seccompProfile: Optional(G.Capability),
+    // Control over the host's Docker daemon (`Docker.dockerSocketCap`), e.g. to run helper
+    // containers.
+    dockerSocket: Optional(G.Capability),
+    // Its Docker name, if not derived from its scope (see Docker.resourceIdCap).
+    resourceId: Optional(G.Capability),
+    // Containers it is started after (see `Docker.Daemon.container`).
+    after: Optional(Docker.Container[]),
+}): Docker.Container {
+    const extraEnvironment = environment == null ? {} : environment;
+    const extraMounts = mounts == null ? {} : mounts;
+    const noContainers: Docker.Container[] = [];
+    const extraAfter = after == null ? noContainers : after;
+    export docker.container({
+        scope,
+        image,
+        command,
+        environment: { LINKRPC_ENDPOINT: "/run/hub/socket", LINKRPC_TOKEN: "extension", ...extraEnvironment },
+        mounts: { "/run/hub": Docker.mountReadWrite(hub.volume), ...extraMounts },
+        networks,
+        ports,
+        labels,
+        healthcheck,
+        extraHosts,
+        restart: "unless-stopped",
+        init: true,
+        user,
+        devices,
+        readOnlyRootFilesystem,
+        memoryBytes,
+        shmSizeBytes,
+        stopTimeoutSeconds,
+        capAdd,
+        seccompProfile,
+        dockerSocket,
+        resourceId,
+        // Started after the provenance proxy: a new extension socket has no listener before it.
+        after: [hub.proxy, ...extraAfter],
+    });
+}
+
+// The image of an ordinary Node service: docker/runtime/node with the package and its runtime
+// dependencies.
+export function nodeImage({
+    docker: Docker.Daemon,
+    repository: G.Directory,
+    app: G.Deferred(G.Directory),
+    dependencies: G.Deferred(G.Directory),
+}): Docker.Image {
+    export docker.image({
+        context: repository.child("docker/runtime/node"),
+        contexts: { app, dependencies },
+    });
+}

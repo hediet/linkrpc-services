@@ -1,0 +1,11 @@
+packages:
+  - "packages/*"
+  - "services/*"
+
+overrides:
+  "@hediet/linkrpc": "file:./external/linkrpc/hediet-linkrpc-0.0.3.tgz"
+  "@hediet/linkrpc-infra": "file:./external/linkrpc/hediet-linkrpc-infra-0.0.3.tgz"
+  "@hediet/linkrpc-hub": "file:./external/linkrpc/hediet-linkrpc-hub-0.0.3.tgz"
+
+allowBuilds:
+  esbuild: true

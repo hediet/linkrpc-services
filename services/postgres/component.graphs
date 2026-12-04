@@ -1,0 +1,71 @@
+// A PostgreSQL server. It creates the configured databases that are missing at startup
+// (init-databases.sh). It is on no network and does not listen on TCP: only on its Unix socket
+// /run/postgresql/.s.PGSQL.5432, in its `socket` volume. Local clients connect as the superuser
+// without a password (`trust`), so only the containers that should reach it (its pg-proxy) may
+// mount that volume.
+const G = $.graphb;
+const Docker = $.import("docker");
+
+export type Configuration = {
+    // The superuser's name; "postgres" if omitted.
+    superuser: Optional(Text),
+    // The databases the image creates on first start, comma-separated.
+    databases: Text,
+};
+
+// The Docker names of its objects, if not derived from their scopes (see Docker.resourceIdCap).
+export type ResourceIds = { container: G.Capability, data: G.Capability };
+
+export type Postgres = {
+    container: Docker.Container,
+    // The volume with its socket: clients mount it at /run/postgresql and connect to the host
+    // "/run/postgresql" (libpq's socket directory), port 5432.
+    socket: Docker.Volume,
+};
+
+export function postgres({
+    docker: Docker.Daemon,
+    scope: G.Scope,
+    repository: G.Directory,
+    configuration: Configuration,
+    resourceIds: Optional(ResourceIds),
+}): Postgres {
+    const superuser = configuration.superuser;
+    const data = docker.volume({
+        scope: scope.child("postgres-data"),
+        resourceId: resourceIds == null ? null : resourceIds.data,
+    });
+    export socket = docker.volume({ scope: scope.child("postgres-socket") });
+    export container = docker.container({
+        scope: scope.child("postgres"),
+        image: docker.image({
+            context: repository
+                .child("services/postgres")
+                .include(["Dockerfile", "init-databases.sh", "verify-databases.sh"]),
+        }),
+        // No TCP listener; the socket directory is the volume.
+        command: ["postgres", "-c", "listen_addresses=", "-c", "unix_socket_directories=/run/postgresql"],
+        environment: {
+            POSTGRES_USER: superuser == null ? "postgres" : superuser,
+            POSTGRES_DB: "postgres",
+            POSTGRES_HOST_AUTH_METHOD: "trust",
+            POSTGRES_DATABASES: configuration.databases,
+        },
+        mounts: {
+            "/var/lib/postgresql/data": Docker.mountReadWrite(data),
+            "/run/postgresql": Docker.mountReadWrite(socket),
+        },
+        networks: [],
+        restart: "unless-stopped",
+        healthcheck: {
+            test: ["CMD-SHELL", "pg_isready --host /run/postgresql --username \"$POSTGRES_USER\" --dbname postgres"],
+            intervalSeconds: 10,
+            timeoutSeconds: 5,
+            retries: 12,
+            startPeriodSeconds: 20,
+        },
+        // The image stops PostgreSQL with SIGINT (a fast shutdown); give it time to finish.
+        stopTimeoutSeconds: 60,
+        resourceId: resourceIds == null ? null : resourceIds.container,
+    });
+}

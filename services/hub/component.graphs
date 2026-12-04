@@ -1,0 +1,66 @@
+// A LinkRPC Hub: services connect over its Unix sockets (in a volume and an optional host folder).
+// Its identities live in the state volume. Hub extensions connect through docker-proxy.
+const G = $.graphb;
+const Docker = $.import("docker");
+
+export type Configuration = $.jsonSchema("./hub.config.schema.json");
+
+export type ResourceIds = {
+    container: G.Capability,
+    state: G.Capability,
+    local: G.Capability,
+};
+
+export type Hub = {
+    hub: Docker.Container,
+    // Sockets for the machine's own services (/run/hub/direct).
+    localVolume: Docker.Volume,
+};
+
+export function hub({
+    docker: Docker.Daemon,
+    scope: G.Scope,
+    repository: G.Directory,
+    network: Optional(Docker.Network),
+    configuration: Configuration,
+    globalChannel: Optional(Docker.Volume),
+    hostSockets: Optional(Docker.Mount),
+    ports: Optional(Docker.Port[]),
+    resourceIds: Optional(ResourceIds),
+}): Hub {
+    const source = repository.child("services/hub");
+    const state = docker.volume({
+        scope: scope.child("hub-state"),
+        resourceId: resourceIds == null ? null : resourceIds.state,
+    });
+    export localVolume = docker.volume({
+        scope: scope.child("local-hub"),
+        resourceId: resourceIds == null ? null : resourceIds.local,
+    });
+    const networks = network == null ? [] : [network];
+    export hub = docker.container({
+        scope: scope.child("hub"),
+        image: docker.image({
+            context: source.exclude([
+                "README.md", "component.graphs", "hub.config.schema.json",
+                "prepare-identity-storage.test.mjs",
+            ]),
+            contexts: { hub_packages: repository.child("external/linkrpc") },
+        }),
+        command: ["/etc/hub/hub.config.json"],
+        environment: { XDG_CONFIG_HOME: "/var/lib/hub" },
+        mounts: {
+            "/etc/hub": Docker.mountReadOnly({
+                directory: docker.directory({ files: { "hub.config.json": toJson(configuration) } }),
+            }),
+            "/var/lib/hub": Docker.mountReadWrite(state),
+            "/run/hub/direct": Docker.mountReadWrite(localVolume),
+            "/run/hub/channels/global": globalChannel == null ? null : Docker.mountReadWrite(globalChannel),
+            "/run/hub/host": hostSockets,
+        },
+        networks,
+        ports,
+        restart: "unless-stopped",
+        resourceId: resourceIds == null ? null : resourceIds.container,
+    });
+}

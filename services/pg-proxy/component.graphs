@@ -1,0 +1,80 @@
+// The PostgreSQL proxy Hub service: hands out short-lived credentials for the allowed databases
+// of one PostgreSQL server and proxies client connections to it. It reaches the server through
+// the server's socket volume and is on no network: its clients mount its direct socket
+// (`socket`, see deploy/graphs/service-socket.graphs) and connect to the host
+// `/run/direct/<its service id>`, port `tcpPort` (`.s.PGSQL.<tcpPort>` in that directory). Its
+// TCP and WebSocket listeners remain, reachable only on its loopback interface.
+const G = $.graphb;
+const Docker = $.import("docker");
+const HubExtension = $.import("../../graphs/hub-extension.graphs");
+const ServiceSocket = $.import("../../graphs/service-socket.graphs");
+const Postgres = $.import("../postgres/component.graphs");
+
+export type Configuration = {
+    // The PostgreSQL server's port, which names its socket; 5432 if omitted.
+    backendPort: Optional(Number),
+    // The PostgreSQL user the proxy connects as; "postgres" if omitted.
+    backendUser: Optional(Text),
+    // The databases clients may open, comma-separated.
+    allowedDatabases: Text,
+    // The port of its TCP (PostgreSQL protocol) listener, which also names its socket; 6432 if
+    // omitted.
+    tcpPort: Optional(Number),
+    // The wss:// URL it advertises for PostgreSQL over WebSocket.
+    webSocketUrl: Text,
+    // The port of its WebSocket listener; 6433 if omitted.
+    webSocketPort: Optional(Number),
+    // The lifetime of an access grant when the client asks for none, in seconds; 3600 if
+    // omitted.
+    defaultTtlSeconds: Optional(Number),
+    // The longest grant lifetime, in seconds; 86400 if omitted.
+    maxTtlSeconds: Optional(Number),
+};
+
+export function pgProxy({
+    docker: Docker.Daemon,
+    scope: G.Scope,
+    repository: G.Directory,
+    build: HubExtension.PackageBuild,
+    hub: HubExtension.Hub,
+    // Its direct socket, named after its Hub service id.
+    socket: ServiceSocket.Socket,
+    // The PostgreSQL server; the proxy mounts its socket volume.
+    backend: Postgres.Postgres,
+    configuration: Configuration,
+    // Its Docker name, if not derived from its scope (see Docker.resourceIdCap).
+    resourceId: Optional(G.Capability),
+}): Docker.Container {
+    function number(value: Optional(Number), default: Text): Text {
+        export value == null ? default : `${value}`;
+    }
+    const backendUser = configuration.backendUser;
+    const tcpPort = number(configuration.tcpPort, "6432");
+    export HubExtension.extension({
+        docker,
+        scope: scope.child("pg-proxy"),
+        hub,
+        image: HubExtension.nodeImage({ docker, repository, app: build.app, dependencies: build.dependencies }),
+        command: ["node", "--import", "tsx", "src/main.ts"],
+        environment: {
+            PGPROXY_BACKEND_HOST: "/run/postgresql",
+            PGPROXY_BACKEND_PORT: number(configuration.backendPort, "5432"),
+            PGPROXY_BACKEND_USER: backendUser == null ? "postgres" : backendUser,
+            PGPROXY_ALLOWED_DBS: configuration.allowedDatabases,
+            PGPROXY_TCP_PORT: tcpPort,
+            PGPROXY_SOCKET_LISTEN_DIRECTORY: "/run/direct-socket",
+            PGPROXY_SOCKET_DIRECTORY: socket.directory,
+            PGPROXY_WS_URL: configuration.webSocketUrl,
+            PGPROXY_WS_PORT: number(configuration.webSocketPort, "6433"),
+            PGPROXY_DEFAULT_TTL_SECONDS: number(configuration.defaultTtlSeconds, "3600"),
+            PGPROXY_MAX_TTL_SECONDS: number(configuration.maxTtlSeconds, "86400"),
+        },
+        mounts: {
+            "/run/postgresql": { volume: backend.socket, readOnly: true },
+            "/run/direct-socket": socket.mount,
+        },
+        networks: [],
+        after: [backend.container],
+        resourceId,
+    });
+}
