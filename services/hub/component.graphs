@@ -37,7 +37,8 @@ export function hub({
         scope: scope.child("local-hub"),
         resourceId: resourceIds == null ? null : resourceIds.local,
     });
-    const networks = network == null ? [] : [network];
+    const noNetworks: Docker.Network[] = [];
+    const networks = network == null ? noNetworks : [network];
     export hub = docker.container({
         scope: scope.child("hub"),
         image: docker.image({
