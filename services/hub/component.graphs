@@ -21,6 +21,7 @@ export function hub({
     docker: Docker.Daemon,
     scope: G.Scope,
     repository: G.Directory,
+    certificates: Optional(G.Directory),
     network: Optional(Docker.Network),
     configuration: Configuration,
     globalChannel: Optional(Docker.Volume),
@@ -39,6 +40,7 @@ export function hub({
     });
     const noNetworks: Docker.Network[] = [];
     const networks = network == null ? noNetworks : [network];
+    const caContext = certificates == null ? docker.directory({ files: {} }) : certificates;
     export hub = docker.container({
         scope: scope.child("hub"),
         image: docker.image({
@@ -46,7 +48,7 @@ export function hub({
                 "README.md", "component.graphs", "hub.config.schema.json",
                 "prepare-identity-storage.test.mjs",
             ]),
-            contexts: { hub_packages: repository.child("external/linkrpc") },
+            contexts: { "builder-ca": caContext, hub_packages: repository.child("external/linkrpc") },
         }),
         command: ["/etc/hub/hub.config.json"],
         environment: { XDG_CONFIG_HOME: "/var/lib/hub" },
