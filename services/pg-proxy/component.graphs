@@ -6,6 +6,7 @@
 // TCP and WebSocket listeners remain, reachable only on its loopback interface.
 const G = $.graphb;
 const Docker = $.import("docker");
+const HubClient = $.import("../../graphs/hub-client.graphs");
 const HubExtension = $.import("../../graphs/hub-extension.graphs");
 const ServiceSocket = $.import("../../graphs/service-socket.graphs");
 const Postgres = $.import("../postgres/component.graphs");
@@ -75,6 +76,65 @@ export function pgProxy({
         },
         networks: [],
         after: [backend.container],
+        resourceId,
+    });
+}
+
+export type StandalonePgProxy = {
+    container: Docker.Container,
+    socket: ServiceSocket.Socket,
+};
+
+// Self-contained pg-proxy for repos without a shared-build pipeline: builds directly from
+// linkrpc-services/services/pg-proxy/Dockerfile, derives backend port/user from `backend`,
+// and creates its own direct ServiceSocket from `hubClient.serviceId`.
+export function pgProxyStandalone({
+    docker: Docker.Daemon,
+    scope: G.Scope,
+    repository: G.Directory,
+    certificates: Optional(G.Directory),
+    hubClient: HubClient.HubClient,
+    backend: Postgres.Postgres,
+    allowedDatabases: Text,
+    tcpPort: Optional(Number),
+    resourceId: Optional(G.Capability),
+}): StandalonePgProxy {
+    const resolvedTcpPort = tcpPort == null ? "6432" : `${tcpPort}`;
+    const caContext = certificates == null ? docker.directory({ files: {} }) : certificates;
+    export socket = ServiceSocket.serviceSocket({
+        docker,
+        scope: scope.child("socket"),
+        serviceId: hubClient.serviceId,
+    });
+    export container = docker.container({
+        scope: scope.child("pg-proxy"),
+        image: docker.image({
+            context: repository.exclude([".git", "node_modules", "dist", "target"]),
+            contexts: { "builder-ca": caContext },
+            dockerfile: "services/pg-proxy/Dockerfile",
+        }),
+        environment: {
+            LINKRPC_ENDPOINT: hubClient.endpoint,
+            LINKRPC_TOKEN: hubClient.token,
+            PGPROXY_BACKEND_HOST: "/run/postgresql",
+            PGPROXY_BACKEND_PORT: `${backend.port}`,
+            PGPROXY_BACKEND_USER: backend.superuser,
+            PGPROXY_ALLOWED_DBS: allowedDatabases,
+            PGPROXY_TCP_PORT: resolvedTcpPort,
+            PGPROXY_SOCKET_LISTEN_DIRECTORY: "/run/direct-socket",
+            PGPROXY_SOCKET_DIRECTORY: socket.directory,
+            PGPROXY_WS_URL: "wss://pg-proxy.invalid",
+            PGPROXY_WS_PORT: "6433",
+        },
+        mounts: {
+            "/run/hub/direct": Docker.mountReadWrite(hubClient.volume),
+            "/run/postgresql": { volume: backend.socket, readOnly: true },
+            "/run/direct-socket": socket.mount,
+        },
+        networks: [],
+        after: [hubClient.hub, backend.container],
+        restart: "unless-stopped",
+        init: true,
         resourceId,
     });
 }

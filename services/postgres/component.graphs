@@ -21,6 +21,8 @@ export type Postgres = {
     // The volume with its socket: clients mount it at /run/postgresql and connect to the host
     // "/run/postgresql" (libpq's socket directory), port 5432.
     socket: Docker.Volume,
+    port: Number,
+    superuser: Text,
 };
 
 export function postgres({
@@ -30,7 +32,9 @@ export function postgres({
     configuration: Configuration,
     resourceIds: Optional(ResourceIds),
 }): Postgres {
-    const superuser = configuration.superuser;
+    const configuredSuperuser = configuration.superuser;
+    export superuser = configuredSuperuser == null ? "postgres" : configuredSuperuser;
+    export port = 5432;
     const data = docker.volume({
         scope: scope.child("postgres-data"),
         resourceId: resourceIds == null ? null : resourceIds.data,
@@ -46,7 +50,7 @@ export function postgres({
         // No TCP listener; the socket directory is the volume.
         command: ["postgres", "-c", "listen_addresses=", "-c", "unix_socket_directories=/run/postgresql"],
         environment: {
-            POSTGRES_USER: superuser == null ? "postgres" : superuser,
+            POSTGRES_USER: superuser,
             POSTGRES_DB: "postgres",
             POSTGRES_HOST_AUTH_METHOD: "trust",
             POSTGRES_DATABASES: configuration.databases,

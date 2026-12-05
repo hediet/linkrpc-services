@@ -1,0 +1,43 @@
+// Typed direct Hub client bindings for static-token Hub listeners.
+// Define each StaticClientSpec once, pass `staticHandler(spec)` to Hub.hub's listener handlers,
+// and pass `bindStaticClient({ hub, spec })` to the connecting service so tokens, socket paths,
+// and service IDs never drift or repeat as raw strings.
+const G = $.graphb;
+const Docker = $.import("docker");
+const Hub = $.import("../services/hub/component.graphs");
+
+export type StaticClientSpec = {
+    token: Text,
+    slot: Text,
+    serviceId: Text,
+};
+
+export type HubClient = {
+    hub: Docker.Container,
+    volume: Docker.Volume,
+    endpoint: Text,
+    token: Text,
+    serviceId: Text,
+};
+
+export function staticHandler(spec: StaticClientSpec): Any {
+    export {
+        token: "static",
+        value: spec.token,
+        managedIdentity: { slot: spec.slot },
+        grantedServiceId: spec.serviceId,
+    };
+}
+
+export function bindStaticClient({
+    hub: Hub.Hub,
+    spec: StaticClientSpec,
+}): HubClient {
+    export {
+        hub: hub.hub,
+        volume: hub.localVolume,
+        endpoint: "/run/hub/direct/socket",
+        token: spec.token,
+        serviceId: spec.serviceId,
+    };
+}
