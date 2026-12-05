@@ -20,7 +20,14 @@ export type HubClient = {
     serviceId: Text,
 };
 
-export function staticHandler(spec: StaticClientSpec): Any {
+export type StaticHandler = {
+    token: "static",
+    value: Text,
+    managedIdentity: { slot: Text },
+    grantedServiceId: Text,
+};
+
+export function staticHandler(spec: StaticClientSpec): StaticHandler {
     export {
         token: "static",
         value: spec.token,
