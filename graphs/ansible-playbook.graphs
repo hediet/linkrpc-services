@@ -1,0 +1,46 @@
+// Host configuration as Ansible playbooks, run as root by graphb's host realizer (`Host.machine`).
+// graphb reruns a playbook when its folder or arguments change; playbooks must be idempotent.
+// There is no removal: taking a playbook out of the graph leaves the host as it is, so undo
+// steps belong into the playbook itself.
+//
+// Moved from personal-bot (deploy/graphs/root-extension.graphs).
+const G = $.graphb;
+const Host = $.import("host");
+
+// Installs Ansible (apt) if it is missing. Pass its `digest` to `playbook({after})`.
+export function ansible({
+    machine: Host.Machine,
+    scope: G.Scope,
+    // `Host.commandCap`: unrestricted root on the host.
+    capability: G.Capability,
+}): Host.Command {
+    export machine.command({
+        scope,
+        capability,
+        command: ["sh", "-c", "command -v ansible-playbook >/dev/null || (apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q ansible)"],
+    });
+}
+
+export function playbook({
+    machine: Host.Machine,
+    scope: G.Scope,
+    // `Host.commandCap`: unrestricted root on the host.
+    capability: G.Capability,
+    // The folder with the playbook and the files it reads. Only its content counts.
+    directory: G.Directory,
+    // The playbook in `directory`; "present.yml" if omitted.
+    file: Optional(Text),
+    // Arguments after the playbook, e.g. `"--extra-vars", "name=value"` pairs.
+    arguments: Host.Arg[],
+    // Commands to run first, by digest (e.g. `ansible(...)`); a change reruns the playbook.
+    after: Optional(Host.Command[]),
+}): Host.Command {
+    const afterDigests: G.Deferred(Text)[] = after == null ? [] : map(after, (c) => c.digest);
+    export machine.command({
+        scope,
+        capability,
+        command: ["ansible-playbook", [directory, "/", file == null ? "present.yml" : file], ...arguments],
+        workingDirectory: directory,
+        environment: { GRAPHB_AFTER: join(afterDigests, ",") },
+    });
+}
