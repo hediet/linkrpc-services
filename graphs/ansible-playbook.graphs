@@ -21,6 +21,10 @@ export function ansible({
     });
 }
 
+function commandDigest(command: Host.Command): G.Deferred(Text) {
+    export command.digest;
+}
+
 export function playbook({
     machine: Host.Machine,
     scope: G.Scope,
@@ -35,12 +39,13 @@ export function playbook({
     // Commands to run first, by digest (e.g. `ansible(...)`); a change reruns the playbook.
     after: Optional(Host.Command[]),
 }): Host.Command {
-    const afterDigests: G.Deferred(Text)[] = after == null ? [] : map(after, (c) => c.digest);
+    const afterDigests: G.Deferred(Text)[] = after == null ? [] : map(after, commandDigest);
     export machine.command({
         scope,
         capability,
         command: ["ansible-playbook", [directory, "/", file == null ? "present.yml" : file], ...arguments],
         workingDirectory: directory,
-        environment: { GRAPHB_AFTER: join(afterDigests, ",") },
+        // Only to make the playbook depend on them: a part list is joined without separators.
+        environment: { GRAPHB_AFTER: afterDigests },
     });
 }
