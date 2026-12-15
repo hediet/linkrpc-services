@@ -25,6 +25,22 @@ export function pgProxyStandalone({
 }): StandalonePgProxy {
     const resolvedTcpPort = tcpPort == null ? "6432" : `${tcpPort}`;
     const caContext = certificates == null ? docker.directory({ files: {} }) : certificates;
+    // Match the Dockerfile's workspace inputs. Directory filters are literal, not globs:
+    // anchor root files and keep each src tree (including runtime assets) minus colocated tests.
+    const context = repository.include([
+        "./package.json", "./pnpm-workspace.yaml", "./tsconfig.json",
+        "external/linkrpc/hediet-linkrpc-0.0.3.tgz",
+        "external/linkrpc/hediet-linkrpc-infra-0.0.3.tgz",
+        "packages/node-debugger/package.json", "packages/node-debugger/tsconfig.json",
+        "packages/node-debugger/src",
+        "services/pg-proxy/Dockerfile", "services/pg-proxy/Dockerfile.dockerignore",
+        "services/pg-proxy/package.json", "services/pg-proxy/tsconfig.json",
+        "services/pg-proxy/src",
+    ]).exclude([
+        ".git", "node_modules", "dist", "target", "testUtils",
+        "cdpWebSocketTransport.test.ts", "nodeDebugger.test.ts", "parentScopedDebugProfile.test.ts", "protocol.test.ts",
+        "broker.test.ts", "connect.test.ts", "pgProxy.integration.test.ts", "tokens.test.ts",
+    ]);
     export socket = ServiceSocket.serviceSocket({
         docker,
         scope: scope.child("socket"),
@@ -33,7 +49,7 @@ export function pgProxyStandalone({
     export container = docker.container({
         scope: scope.child("pg-proxy"),
         image: docker.image({
-            context: repository.exclude([".git", "node_modules", "dist", "target"]),
+            context,
             contexts: { "builder-ca": caContext },
             dockerfile: "services/pg-proxy/Dockerfile",
         }),

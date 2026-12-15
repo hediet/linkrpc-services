@@ -1,0 +1,7 @@
+# Also omit non-runtime files when building directly from an unfiltered checkout.
+**/*.test.ts
+**/testUtils
+**/node_modules
+**/.git
+**/dist
+**/target

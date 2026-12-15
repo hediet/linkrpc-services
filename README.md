@@ -40,3 +40,9 @@ Graphs callers keep their `.graphs` imports, including both exports of
 [the proxy component](services/pg-proxy/component.graphs). Its Hub extension
 variant still uses the Graphs build pipeline; the [standalone implementation](services/pg-proxy/standalone.graphs)
 is shared without loading that pipeline in Soll.
+
+Keep the standalone image context in sync with its [Dockerfile](services/pg-proxy/Dockerfile).
+New runtime files under `services/pg-proxy/src` and `packages/node-debugger/src`
+are included automatically. Directory filters match literal names, so add new
+colocated `*.test.ts` files to the exclusion list. `Dockerfile.dockerignore`
+also keeps tests out of direct builds from an unfiltered checkout.
