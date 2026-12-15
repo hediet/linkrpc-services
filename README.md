@@ -24,7 +24,7 @@ With `docker` mapped to the Soll Docker library in the consuming project's
 
 ```graphs
 const git = $.import("git");
-const Services = git.import("github:hediet/linkrpc-services@soll-imports/main.soll");
+const Services = git.import("github:hediet/linkrpc-services@main/main.soll");
 ```
 
 Pass `Services.repository` to `Services.Hub.hub`, `Services.Postgres.postgres`
