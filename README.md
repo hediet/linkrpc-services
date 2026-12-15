@@ -16,3 +16,27 @@ Reusable [LinkRPC](https://github.com/hediet/linkrpc) infrastructure services, l
 - `services/pg-proxy` (`@hediet/linkrpc-pg-proxy`) — Capability-gated PostgreSQL access broker (direct Unix socket + Hub LinkRPC query/access surface).
 - `services/blob-service` (`@hediet/linkrpc-blob-service`) — Direct-socket + Hub LinkRPC blob storage backed by PostgreSQL.
 - `graphs/` — Reusable `hub-extension.graphs` and `service-socket.graphs` components.
+
+## Using the components from Soll
+
+With `docker` mapped to the Soll Docker library in the consuming project's
+`graphb.json`, import [main.soll](main.soll) from a checkout or through Git:
+
+```graphs
+const git = $.import("git");
+const Services = git.import("github:hediet/linkrpc-services@soll-imports/main.soll");
+```
+
+Pass `Services.repository` to `Services.Hub.hub`, `Services.Postgres.postgres`
+and `Services.PgProxy.pgProxyStandalone`. It is the directory of the same
+revision as the code. `Services.HubClient` and `Services.ServiceSocket` expose
+the shared bindings. For a Git import run `soll lock` and commit `soll.lock`.
+
+The [Ansible helper](graphs/ansible-playbook.graphs) can be imported directly
+with just the `host` package. Neither it nor the Docker components grant host
+access. The caller supplies the machine, capabilities and scopes.
+
+Graphs callers keep their `.graphs` imports, including both exports of
+[the proxy component](services/pg-proxy/component.graphs). Its Hub extension
+variant still uses the Graphs build pipeline; the [standalone implementation](services/pg-proxy/standalone.graphs)
+is shared without loading that pipeline in Soll.

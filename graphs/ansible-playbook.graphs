@@ -21,7 +21,7 @@ export function ansible({
     });
 }
 
-function commandDigest(command: Host.Command): G.Deferred(Text) {
+function commandDigest(command: Host.Command): Host.Part {
     export command.digest;
 }
 
@@ -39,7 +39,7 @@ export function playbook({
     // Commands to run first, by digest (e.g. `ansible(...)`); a change reruns the playbook.
     after: Optional(Host.Command[]),
 }): Host.Command {
-    const afterDigests: G.Deferred(Text)[] = after == null ? [] : map(after, commandDigest);
+    const afterDigests: Host.Part[] = after == null ? [] : map(after, commandDigest);
     export machine.command({
         scope,
         capability,
