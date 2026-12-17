@@ -21,12 +21,12 @@
 		"@hediet/linkrpc-infra": "file:../../external/linkrpc/hediet-linkrpc-infra-0.0.3.tgz",
 		"@hediet/linkrpc-node-debugger": "workspace:*",
 		"postgres": "^3.4.5",
+		"tsx": "^4.19.0",
 		"ws": "^8.21.0",
 		"zod": "^4.3.6"
 	},
 	"devDependencies": {
 		"@types/node": "^22.0.0",
-		"tsx": "^4.19.0",
 		"typescript": "^5.9.3",
 		"vitest": "^3.0.0",
 		"@types/ws": "^8.18.1"

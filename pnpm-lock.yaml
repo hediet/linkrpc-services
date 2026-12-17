@@ -105,6 +105,9 @@ importers:
       postgres:
         specifier: ^3.4.5
         version: 3.4.10
+      tsx:
+        specifier: ^4.19.0
+        version: 4.23.15
       zod:
         specifier: ^4.3.6
         version: 4.6.7
@@ -112,9 +115,6 @@ importers:
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.7
-      tsx:
-        specifier: ^4.19.0
-        version: 4.23.15
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -136,13 +136,13 @@ importers:
       '@hediet/linkrpc-node-debugger':
         specifier: workspace:*
         version: link:../../packages/node-debugger
+      tsx:
+        specifier: ^4.19.0
+        version: 4.23.15
     devDependencies:
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.7
-      tsx:
-        specifier: ^4.19.0
-        version: 4.23.15
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -161,6 +161,9 @@ importers:
       postgres:
         specifier: ^3.4.5
         version: 3.4.10
+      tsx:
+        specifier: ^4.19.0
+        version: 4.23.15
       ws:
         specifier: ^8.21.0
         version: 8.23.1
@@ -174,9 +177,6 @@ importers:
       '@types/ws':
         specifier: ^8.18.1
         version: 8.18.2
-      tsx:
-        specifier: ^4.19.0
-        version: 4.23.15
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -355,7 +355,7 @@ packages:
       zod: ^4.4.3
 
   '@hediet/linkrpc@file:external/linkrpc/hediet-linkrpc-0.0.3.tgz':
-    resolution: {integrity: sha512-ZXn+WO5G9A2nEdTQBBhHCMjh0jVnnpxzmKfmw8DLNXw79XGbzGDkSYwkBKCkQLitR4WST233U+GjzLIkdBCkgQ==, tarball: file:external/linkrpc/hediet-linkrpc-0.0.3.tgz}
+    resolution: {integrity: sha512-CO/4EMYa3YrKDgSjm6N1c1AGfQvunioTJFHqrTf8CK2hgxnHRWfdEAP6PjCEvtOdqNbJpOjMlWgAddAk7+2e2Q==, tarball: file:external/linkrpc/hediet-linkrpc-0.0.3.tgz}
     version: 0.0.3
     peerDependencies:
       zod: ^4.4.3

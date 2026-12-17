@@ -17,11 +17,11 @@
 		"@hediet/linkrpc-node-debugger": "workspace:*",
 		"@hediet/linkrpc": "file:../../external/linkrpc/hediet-linkrpc-0.0.3.tgz",
 		"@hediet/linkrpc-hub": "file:../../external/linkrpc/hediet-linkrpc-hub-0.0.3.tgz",
-		"@hediet/linkrpc-docker-provenance": "workspace:*"
+		"@hediet/linkrpc-docker-provenance": "workspace:*",
+		"tsx": "^4.19.0"
 	},
 	"devDependencies": {
 		"@types/node": "^22.0.0",
-		"tsx": "^4.19.0",
 		"typescript": "^5.9.3"
 	}
 }
