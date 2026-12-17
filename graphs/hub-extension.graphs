@@ -10,8 +10,8 @@ const Docker = $.import("docker");
 export type Hub = { volume: Docker.Volume, proxy: Docker.Container };
 
 export type PackageBuild = {
-    app: G.Deferred(G.Directory),
-    dependencies: G.Deferred(G.Directory),
+    app: G.Directory,
+    dependencies: G.Directory,
 };
 
 export function extension({
@@ -22,14 +22,14 @@ export function extension({
     image: Docker.Image,
     // The image's command if omitted.
     command: Optional(Text[]),
-    environment: Optional(Dict(G.Deferred(Text))),
+    environment: Optional(Dict(Text)),
     // Mounts besides the Hub socket at /run/hub.
     mounts: Optional(Dict(Optional(Docker.Mount))),
     // The container's networks, for what it connects to besides the Hub; none if empty.
     networks: (Docker.Network | Docker.NetworkAttachment)[],
     // Ports published on the host, each granted by `Docker.hostPortCap`.
     ports: Optional(Docker.Port[]),
-    labels: Optional(Dict(G.Deferred(Text))),
+    labels: Optional(Dict(Text)),
     healthcheck: Optional(Docker.Healthcheck),
     // Extra entries of its /etc/hosts, name -> address ("host-gateway" is the Docker host).
     extraHosts: Optional(Dict(Text)),
@@ -89,8 +89,8 @@ export function extension({
 export function nodeImage({
     docker: Docker.Daemon,
     repository: G.Directory,
-    app: G.Deferred(G.Directory),
-    dependencies: G.Deferred(G.Directory),
+    app: G.Directory,
+    dependencies: G.Directory,
 }): Docker.Image {
     export docker.image({
         context: repository.child("docker/runtime/node"),

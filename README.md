@@ -36,10 +36,9 @@ The [Ansible helper](graphs/ansible-playbook.graphs) can be imported directly
 with just the `host` package. Neither it nor the Docker components grant host
 access. The caller supplies the machine, capabilities and scopes.
 
-Graphs callers keep their `.graphs` imports, including both exports of
-[the proxy component](services/pg-proxy/component.graphs). Its Hub extension
-variant still uses the Graphs build pipeline; the [standalone implementation](services/pg-proxy/standalone.graphs)
-is shared without loading that pipeline in Soll.
+Soll callers can use both exports of [the proxy component](services/pg-proxy/component.graphs).
+Its Hub extension accepts ordinary directory inputs from a shared build.
+The [standalone implementation](services/pg-proxy/standalone.graphs) does not need that pipeline.
 
 Keep the standalone image context in sync with its [Dockerfile](services/pg-proxy/Dockerfile).
 New runtime files under `services/pg-proxy/src` and `packages/node-debugger/src`
