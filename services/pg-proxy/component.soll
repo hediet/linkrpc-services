@@ -1,15 +1,15 @@
 // The PostgreSQL proxy Hub service: hands out short-lived credentials for the allowed databases
 // of one PostgreSQL server and proxies client connections to it. It reaches the server through
 // the server's socket volume and is on no network: its clients mount its direct socket
-// (`socket`, see deploy/graphs/service-socket.graphs) and connect to the host
+// (`socket`, see deploy/graphs/service-socket.soll) and connect to the host
 // `/run/direct/<its service id>`, port `tcpPort` (`.s.PGSQL.<tcpPort>` in that directory). Its
 // TCP and WebSocket listeners remain, reachable only on its loopback interface.
 const G = $.graphb;
 const Docker = $.import("docker");
-const HubExtension = $.import("../../graphs/hub-extension.graphs");
-const Standalone = $.import("./standalone.graphs");
-const ServiceSocket = $.import("../../graphs/service-socket.graphs");
-const Postgres = $.import("../postgres/component.graphs");
+const HubExtension = $.import("../../graphs/hub-extension.soll");
+const Standalone = $.import("./standalone.soll");
+const ServiceSocket = $.import("../../graphs/service-socket.soll");
+const Postgres = $.import("../postgres/component.soll");
 
 export type Configuration = {
     // The PostgreSQL server's port, which names its socket; 5432 if omitted.

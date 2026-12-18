@@ -45,7 +45,7 @@ export function hub({
         scope: scope.child("hub"),
         image: docker.image({
             context: source.exclude([
-                "README.md", "component.graphs", "hub.config.schema.json",
+                "README.md", "component.soll", "hub.config.schema.json",
                 "prepare-identity-storage.test.mjs",
             ]),
             contexts: { "builder-ca": caContext, hub_packages: repository.child("external/linkrpc") },

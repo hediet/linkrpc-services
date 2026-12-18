@@ -1,12 +1,12 @@
 // The blob service Hub service: stores blobs in its data volume with their catalog in
 // PostgreSQL (through pg-proxy), and serves them directly over HTTP on its direct socket (`socket`,
-// see deploy/graphs/service-socket.graphs): `createUpload` and `createDownload` mint
+// see deploy/graphs/service-socket.soll): `createUpload` and `createDownload` mint
 // `http+unix://<socket path>/...` URLs, which its clients fetch with `fetchBlobUrl`
 // (`@hediet/linkrpc-blob-service/fetch`) where they mount the socket.
 const G = $.graphb;
 const Docker = $.import("docker");
-const HubExtension = $.import("../../graphs/hub-extension.graphs");
-const ServiceSocket = $.import("../../graphs/service-socket.graphs");
+const HubExtension = $.import("../../graphs/hub-extension.soll");
+const ServiceSocket = $.import("../../graphs/service-socket.soll");
 
 export type Configuration = {
     // The PostgreSQL database of the blob catalog; "blob_service" if omitted.
@@ -37,7 +37,7 @@ export function blobService({
     // The networks it is on, if clients reach it over a network (`configuration.directBaseUrl`).
     networks: (Docker.Network | Docker.NetworkAttachment)[],
     // The direct sockets of the services it uses (its pg-proxy), each at its canonical directory
-    // (see deploy/graphs/service-socket.graphs).
+    // (see deploy/graphs/service-socket.soll).
     sockets: Dict(Optional(Docker.Mount)),
     configuration: Configuration,
     resourceIds: Optional(ResourceIds),

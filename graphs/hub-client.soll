@@ -4,7 +4,7 @@
 // and service IDs never drift or repeat as raw strings.
 const G = $.graphb;
 const Docker = $.import("docker");
-const Hub = $.import("../services/hub/component.graphs");
+const Hub = $.import("../services/hub/component.soll");
 
 export type StaticClientSpec = {
     token: Text,

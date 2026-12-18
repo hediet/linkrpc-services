@@ -3,8 +3,8 @@
 // scope (see src/identity.ts). Hub extensions connect to the Hub only through it.
 const G = $.graphb;
 const Docker = $.import("docker");
-const HubExtension = $.import("../../graphs/hub-extension.graphs");
-const Hub = $.import("../hub/component.graphs");
+const HubExtension = $.import("../../graphs/hub-extension.soll");
+const Hub = $.import("../hub/component.soll");
 
 // The Docker names of its objects, if not derived from their scopes (see Docker.resourceIdCap).
 export type ResourceIds = { container: G.Capability, extensions: G.Capability };

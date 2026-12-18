@@ -1,8 +1,8 @@
 const G = $.graphb;
 const Docker = $.import("docker");
-const HubClient = $.import("../../graphs/hub-client.graphs");
-const ServiceSocket = $.import("../../graphs/service-socket.graphs");
-const Postgres = $.import("../postgres/component.graphs");
+const HubClient = $.import("../../graphs/hub-client.soll");
+const ServiceSocket = $.import("../../graphs/service-socket.soll");
+const Postgres = $.import("../postgres/component.soll");
 
 export type StandalonePgProxy = {
     container: Docker.Container,

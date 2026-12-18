@@ -3,7 +3,7 @@
 // There is no removal: taking a playbook out of the graph leaves the host as it is, so undo
 // steps belong into the playbook itself.
 //
-// Moved from personal-bot (deploy/graphs/root-extension.graphs).
+// Moved from personal-bot (deploy/graphs/root-extension.soll).
 const G = $.graphb;
 const Host = $.import("host");
 

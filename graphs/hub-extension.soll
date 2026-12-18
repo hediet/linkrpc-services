@@ -6,7 +6,7 @@ const G = $.graphb;
 const Docker = $.import("docker");
 
 // Where extensions reach the Hub: the provenance proxy's extension socket volume, and the proxy
-// container serving it, which extensions start after (see docker-proxy/component.graphs).
+// container serving it, which extensions start after (see docker-proxy/component.soll).
 export type Hub = { volume: Docker.Volume, proxy: Docker.Container };
 
 export type PackageBuild = {

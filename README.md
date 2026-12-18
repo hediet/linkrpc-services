@@ -15,7 +15,7 @@ Reusable [LinkRPC](https://github.com/hediet/linkrpc) infrastructure services, l
 - `services/postgres` — Unix-socket-only PostgreSQL 16 container.
 - `services/pg-proxy` (`@hediet/linkrpc-pg-proxy`) — Capability-gated PostgreSQL access broker (direct Unix socket + Hub LinkRPC query/access surface).
 - `services/blob-service` (`@hediet/linkrpc-blob-service`) — Direct-socket + Hub LinkRPC blob storage backed by PostgreSQL.
-- `graphs/` — Reusable `hub-extension.graphs` and `service-socket.graphs` components.
+- `graphs/` — Reusable `hub-extension.soll` and `service-socket.soll` components.
 
 ## Using the components from Soll
 
@@ -32,13 +32,13 @@ and `Services.PgProxy.pgProxyStandalone`. It is the directory of the same
 revision as the code. `Services.HubClient` and `Services.ServiceSocket` expose
 the shared bindings. For a Git import run `soll lock` and commit `soll.lock`.
 
-The [Ansible helper](graphs/ansible-playbook.graphs) can be imported directly
+The [Ansible helper](graphs/ansible-playbook.soll) can be imported directly
 with just the `host` package. Neither it nor the Docker components grant host
 access. The caller supplies the machine, capabilities and scopes.
 
-Soll callers can use both exports of [the proxy component](services/pg-proxy/component.graphs).
+Soll callers can use both exports of [the proxy component](services/pg-proxy/component.soll).
 Its Hub extension accepts ordinary directory inputs from a shared build.
-The [standalone implementation](services/pg-proxy/standalone.graphs) does not need that pipeline.
+The [standalone implementation](services/pg-proxy/standalone.soll) does not need that pipeline.
 
 Keep the standalone image context in sync with its [Dockerfile](services/pg-proxy/Dockerfile).
 New runtime files under `services/pg-proxy/src` and `packages/node-debugger/src`
